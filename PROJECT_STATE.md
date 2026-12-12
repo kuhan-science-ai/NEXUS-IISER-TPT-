@@ -1,6 +1,6 @@
 # NEXUS Project State
 
-At authenticated app entry, a per-browser-tab session warm-up keeps the startup screen visible while it loads DM and group indexes plus the latest 100 DM messages and joined text-channel histories into session storage. During the rest of that tab session, lists appear immediately and opening a cached conversation/channel renders its messages before the background refresh completes; group history loading is limited to joined groups. Unavailable individual histories do not block entry.
+At authenticated app entry, a per-browser-tab session warm-up keeps the startup screen visible while it loads DM and group indexes plus the latest 100 DM messages and joined text-channel histories into session storage. During the rest of that tab session, lists appear immediately and opening a cached conversation/channel renders its messages before the background refresh completes; group history loading is limited to joined groups. Unavailable individual histories do not block entry. The warm-up effect remains safe under React Strict Mode's development-only setup/cleanup cycle.
 
 The sidebar uses the original text-only NEXUS wordmark and letter mark; no brand animation assets are loaded.
 

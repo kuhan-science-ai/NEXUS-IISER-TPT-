@@ -3,6 +3,7 @@
 All notable changes to the NEXUS core architecture will be documented here.
 
 ## [Unreleased] - 2026-11-17
+- Kept the session warm-up compatible with React Strict Mode so its development effect cleanup cannot strand the app on the loading screen.
 - Keep the authenticated startup screen visible during a once-per-tab session warm-up of DM/group lists, recent DM messages, and joined group text-channel history; store results so opening chats is immediate for the rest of the session while pages refresh in the background.
 - Constrained the Messenger chat viewport so message rows keep their natural height, and made reaction toggles update immediately with rollback on request failure.
 - Kept Messenger history in one scrollable conversation, automatically loading older stored messages at the top without compressing rows or moving the reader's position.

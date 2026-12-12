@@ -218,7 +218,6 @@ export const App: React.FC = () => {
   const currentUserRef = useRef<UserSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [sessionWarmup, setSessionWarmup] = useState(false);
-  const warmedUserId = useRef<string | null>(null);
   const [sessionWarmupUserId, setSessionWarmupUserId] = useState<string | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [uiPalette, setUiPalette] = useState<UiPaletteId>('slate');
@@ -281,8 +280,7 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!currentUser || warmedUserId.current === currentUser.id) return;
-    warmedUserId.current = currentUser.id;
+    if (!currentUser) return;
     const sessionKey = `nexus-session-warmed:${currentUser.id}`;
     if (sessionStorage.getItem(sessionKey) === '1') return;
     let active = true;
