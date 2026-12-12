@@ -1,5 +1,7 @@
 # NEXUS Project State
 
+At authenticated app entry, a per-browser-tab session warm-up keeps the startup screen visible while it loads DM and group indexes plus the latest 100 DM messages and joined text-channel histories into session storage. During the rest of that tab session, lists appear immediately and opening a cached conversation/channel renders its messages before the background refresh completes; group history loading is limited to joined groups. Unavailable individual histories do not block entry.
+
 The sidebar uses the original text-only NEXUS wordmark and letter mark; no brand animation assets are loaded.
 
 The AI Assistant settings include a browser-saved companion selector and enable toggle. The draggable pet plays `ani-2.webm` once when first shown, then plays the supplied `default ani.mp4` as a transparent forward-and-back idle loop. Clicking during idle randomly plays one of four reactions (`ani-1.webm` through `ani-4.webm`), then returns to idle. All four reactions and the idle asset share a transparent 1000x1472 canvas, consistent 1080px character height, and common foot baseline, without clipping hands, ears, or feet. Preparation uses temporally smoothed semantic mattes, local recovery for weak dark hand details, low-contrast watermark cleanup, enclosed shirt-hole filling, and background color removal from soft edges. The display frame is slightly larger (228x336 desktop, 190x280 mobile) while keeping all clips at the same character scale. See `ASSISTANT_ANIMATION_WORKFLOW.txt` for asset preparation and verification steps.

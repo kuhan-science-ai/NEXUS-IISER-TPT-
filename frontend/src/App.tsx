@@ -217,6 +217,9 @@ export const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<UserSummary | null>(null);
   const currentUserRef = useRef<UserSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sessionWarmup, setSessionWarmup] = useState(false);
+  const warmedUserId = useRef<string | null>(null);
+  const [sessionWarmupUserId, setSessionWarmupUserId] = useState<string | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [uiPalette, setUiPalette] = useState<UiPaletteId>('slate');
   const [uiPalettePreview, setUiPalettePreview] = useState<CustomUiPalette | null>(null);
@@ -278,6 +281,49 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (!currentUser || warmedUserId.current === currentUser.id) return;
+    warmedUserId.current = currentUser.id;
+    const sessionKey = `nexus-session-warmed:${currentUser.id}`;
+    if (sessionStorage.getItem(sessionKey) === '1') return;
+    let active = true;
+    setSessionWarmupUserId(currentUser.id);
+    setSessionWarmup(true);
+    const warmSession = async () => {
+      try {
+        const [conversations, groups] = await Promise.all([api.listConversations(), api.listCampusGroups()]);
+        if (!active) return;
+        try {
+          sessionStorage.setItem(`nexus-dm-conversations:${currentUser.id}`, JSON.stringify(conversations));
+          sessionStorage.setItem(`nexus-groups:${currentUser.id}`, JSON.stringify(groups));
+        } catch { /* Continue if session storage is unavailable or full. */ }
+        const jobs: (() => Promise<void>)[] = [];
+        conversations.forEach((conversation: any) => {
+          jobs.push(async () => { try {
+            const messages = await api.getMessages(conversation.id, undefined, 100);
+            if (active) { try { sessionStorage.setItem(`nexus-dm-messages:${currentUser.id}:${conversation.id}`, JSON.stringify(messages.slice(-100))); } catch { /* Optional session cache. */ } }
+          } catch { /* One unavailable history must not block other chats. */ } });
+        });
+        groups.filter((group: any) => group.joined).forEach((group: any) => {
+          const textChannels = (group.channels || []).filter((channel: any) => channel.channel_type !== 'voice');
+          textChannels.forEach((channel: any) => jobs.push(async () => { try {
+            const messages = await api.listCampusGroupMessages(group.id, channel.id);
+            if (active) { try { sessionStorage.setItem(`nexus-group-messages:${currentUser.id}:${group.id}:${channel.id}`, JSON.stringify(messages)); } catch { /* Optional session cache. */ } }
+          } catch { /* One unavailable channel must not block other chats. */ } }));
+        });
+        for (let index = 0; index < jobs.length; index += 5) await Promise.all(jobs.slice(index, index + 5).map(job => job()));
+      } catch { /* Individual pages continue to refresh and report their own errors. */ }
+      finally {
+        if (active) {
+          try { sessionStorage.setItem(sessionKey, '1'); } catch { /* Session marker is optional. */ }
+          if (sessionWarmupUserId === currentUser.id || sessionWarmupUserId === null) setSessionWarmup(false);
+        }
+      }
+    };
+    void warmSession();
+    return () => { active = false; };
+  }, [currentUser?.id]);
+
+  useEffect(() => {
     if (api.getToken()) {
       fetchUser();
     } else {
@@ -294,7 +340,7 @@ export const App: React.FC = () => {
     if (firebaseAuth) void signOut(firebaseAuth);
   };
 
-  if (loading) {
+  if (loading || (sessionWarmup && sessionWarmupUserId === currentUser?.id)) {
     return (
       <div style={{
         minHeight: '100vh', background: '#09090c',
@@ -309,7 +355,7 @@ export const App: React.FC = () => {
           boxShadow: '0 0 32px rgba(139,92,246,0.6)',
           animation: 'float 2s ease-in-out infinite',
         }}>N</div>
-        <p style={{ color: '#8b8a9b', fontSize: '14px' }}>Connecting to NEXUS…</p>
+        <p style={{ color: '#8b8a9b', fontSize: '14px' }}>{sessionWarmup ? 'Loading your messages and groups…' : 'Connecting to NEXUS…'}</p>
       </div>
     );
   }

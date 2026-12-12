@@ -3,6 +3,7 @@
 All notable changes to the NEXUS core architecture will be documented here.
 
 ## [Unreleased] - 2026-11-17
+- Keep the authenticated startup screen visible during a once-per-tab session warm-up of DM/group lists, recent DM messages, and joined group text-channel history; store results so opening chats is immediate for the rest of the session while pages refresh in the background.
 - Constrained the Messenger chat viewport so message rows keep their natural height, and made reaction toggles update immediately with rollback on request failure.
 - Kept Messenger history in one scrollable conversation, automatically loading older stored messages at the top without compressing rows or moving the reader's position.
 - Restored LaTeX Studio PDF compilation in hosted builds using a lazily loaded Tectonic WebAssembly worker; exposed the compile control and routed both KaTeX and full-document sources through it.
